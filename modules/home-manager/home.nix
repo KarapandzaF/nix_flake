@@ -78,11 +78,15 @@
 	ninja
 	gnumake
 	bluetuith
-	vscode
     ];
 
     # --- Programs with their own module options ---
     programs.zsh.enable = true;
+
+    xdg.userDirs = {
+	enable = true;
+	createDirectories = true;
+    };
 
     xdg.desktopEntries = {
 	nvim = {
