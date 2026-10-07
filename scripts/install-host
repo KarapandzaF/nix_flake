@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+host="${1:-}"
+target="${2:-/mnt}"
+
+if [[ -z "$host" ]]; then
+    echo "Usage: $0 <host> [target-root]"
+    echo "Example: $0 desktop /mnt"
+    exit 1
+fi
+
+if [[ ! -d "$root/hosts/$host" ]]; then
+    echo "Unknown host '$host'."
+    exit 1
+fi
+
+if ! mountpoint -q "$target"; then
+    echo "$target is not a mount point. Mount the target NixOS root first."
+    exit 1
+fi
+
+sudo nixos-generate-config --root "$target"
+cp "$target/etc/nixos/hardware-configuration.nix" \
+   "$root/hosts/$host/hardware-configuration.nix"
+
+echo "Generated hardware configuration for '$host'."
+echo "Starting nixos-install..."
+exec sudo nixos-install --flake "$root#$host"
